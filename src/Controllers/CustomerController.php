@@ -62,6 +62,8 @@ final class CustomerController extends ApiController
         $profile->execute([$p['id']]);
 
         $partner = $profile->fetch();
+        $check = $this->db->prepare("SELECT * FROM partner_services WHERE partner_id=? AND category_id=? AND status='ACTIVE'");
+        $check->execute([$p['id'], $service]);
         $partner['service'] = $check->fetch();
         
         Response::ok(['partner' => $partner, 'items' => $items]);
