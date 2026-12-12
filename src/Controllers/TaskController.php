@@ -137,10 +137,6 @@ final class TaskController extends ApiController
                 $this->db->rollBack();
                 Response::error('Pekerjaan tidak ditemukan.', 404);
             }
-            if (!in_array($t['status'], ['ACCEPTED', 'IN_PROGRESS', 'WAITING_CUSTOMER_CONFIRMATION'], true)) {
-                $this->db->rollBack();
-                Response::error('Pekerjaan pada status ini tidak dapat diubah.', 409, ['current_status' => $t['status']]);
-            }
             $this->db->prepare("UPDATE tasks SET status='ACCEPTED',updated_at=NOW() WHERE id=?")->execute([$p['id']]);
             $this->db->prepare('INSERT INTO task_status_histories(task_id,changed_by,old_status,new_status) VALUES(?,?,?,?)')->execute([$p['id'], $u['id'], $t['status'], 'ACCEPTED']);
             $this->notify((int)$t['partner_id'], 'Pekerjaan diterima oleh pelanggan', 'Pekerjaan ' . $t['task_code'] . ' diterima.', 'TASK', 'task', (int)$p['id']);
