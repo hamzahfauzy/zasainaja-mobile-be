@@ -1,0 +1,63 @@
+<?php
+
+use App\Core\{Router, Response, Auth};
+use App\Controllers\{AuthController, PartnerController, CustomerController, ServiceController, PortfolioController, ConversationController, TaskController, ReviewController, NotificationController};
+
+$r = new Router();
+$partnerOnly = fn($fn) => function ($p, $u) use ($fn) {
+    Auth::requireApprovedPartner($u);
+    $fn($p, $u);
+};
+$customerOnly = fn($fn) => function ($p, $u) use ($fn) {
+    Auth::requireCustomer($u);
+    $fn($p, $u);
+};
+$r->add('GET', '/health', fn() => Response::ok(['version' => trim(file_get_contents(dirname(__DIR__) . '/VERSION')), 'time' => date(DATE_ATOM)], 'API healthy'), false);
+$r->add('POST', '/api/v1/register', fn() => (new AuthController())->register(), false);
+$r->add('POST', '/api/v1/login', fn() => (new AuthController())->login(), false);
+$r->add('GET', '/api/v1/me', fn($p, $u) => (new AuthController())->me($u));
+$r->add('POST', '/api/v1/logout', fn($p, $u) => (new AuthController())->logout($u));
+$r->add('GET', '/api/v1/partner/application', fn($p, $u) => (new AuthController())->application($u));
+$r->add('GET', '/api/v1/partner/dashboard', $partnerOnly(fn($p, $u) => (new PartnerController())->dashboard($u)));
+$r->add('GET', '/api/v1/partner/profile', $partnerOnly(fn($p, $u) => (new PartnerController())->profile($u)));
+$r->add('PUT', '/api/v1/partner/profile', $partnerOnly(fn($p, $u) => (new PartnerController())->updateProfile($u)));
+$r->add('POST', '/api/v1/partner/profile/photo', $partnerOnly(fn($p, $u) => (new PartnerController())->uploadPhoto($u)));
+$r->add('GET', '/api/v1/service-categories', fn() => (new ServiceController())->categories());
+$r->add('GET', '/api/v1/categories', fn() => (new ServiceController())->categories());
+$r->add('GET', '/api/v1/customer/profile', $customerOnly(fn($p, $u) => (new CustomerController())->profile($u)));
+$r->add('PUT', '/api/v1/customer/profile', $customerOnly(fn($p, $u) => (new CustomerController())->updateProfile($u)));
+$r->add('GET', '/api/v1/reviews', $customerOnly(fn($p, $u) => (new CustomerController())->reviews($u)));
+$r->add('GET', '/api/v1/customer/dashboard', $customerOnly(fn($p, $u) => (new CustomerController())->dashboard($u)));
+$r->add('GET', '/api/v1/partners', $customerOnly(fn($p, $u) => (new CustomerController())->partners($u)));
+$r->add('GET', '/api/v1/partners/{id}/portfolios', $customerOnly(fn($p, $u) => (new CustomerController())->partnerPortfolios($u, $p)));
+$r->add('GET', '/api/v1/partner/services', $partnerOnly(fn($p, $u) => (new ServiceController())->index($u)));
+$r->add('POST', '/api/v1/partner/services', $partnerOnly(fn($p, $u) => (new ServiceController())->create($u)));
+$r->add('PUT', '/api/v1/partner/services/{id}', $partnerOnly(fn($p, $u) => (new ServiceController())->update($u, $p)));
+$r->add('DELETE', '/api/v1/partner/services/{id}', $partnerOnly(fn($p, $u) => (new ServiceController())->delete($u, $p)));
+$r->add('GET', '/api/v1/partner/portfolios', $partnerOnly(fn($p, $u) => (new PortfolioController())->index($u)));
+$r->add('POST', '/api/v1/partner/portfolios', $partnerOnly(fn($p, $u) => (new PortfolioController())->create($u)));
+$r->add('DELETE', '/api/v1/partner/portfolios/{id}', $partnerOnly(fn($p, $u) => (new PortfolioController())->delete($u, $p)));
+$r->add('GET', '/api/v1/conversations', fn($p, $u) => (new ConversationController())->index($u));
+$r->add('POST', '/api/v1/conversations', fn($p, $u) => (new ConversationController())->openForCustomer($u));
+$r->add('GET', '/api/v1/conversations/{id}', fn($p, $u) => (new ConversationController())->messages($u, $p));
+$r->add('POST', '/api/v1/conversations/{id}', fn($p, $u) => (new ConversationController())->send($u, $p));
+$r->add('GET', '/api/v1/conversations/{id}/messages', fn($p, $u) => (new ConversationController())->messages($u, $p));
+$r->add('POST', '/api/v1/conversations/{id}/messages', fn($p, $u) => (new ConversationController())->send($u, $p));
+$r->add('POST', '/api/v1/partner/tasks/offers', $partnerOnly(fn($p, $u) => (new ConversationController())->createOffer($u)));
+$r->add('GET', '/api/v1/tasks', $customerOnly(fn($p, $u) => (new TaskController())->customerIndex($u)));
+$r->add('GET', '/api/v1/tasks/{id}', $customerOnly(fn($p, $u) => (new TaskController())->customerShow($u, $p)));
+$r->add('PATCH', '/api/v1/tasks/{id}/confirmation', $customerOnly(fn($p, $u) => (new TaskController())->customerConfirm($u, $p)));
+$r->add('PATCH', '/api/v1/tasks/{id}/cancel', $customerOnly(fn($p, $u) => (new TaskController())->customerCancel($u, $p)));
+$r->add('GET', '/api/v1/partner/tasks', $partnerOnly(fn($p, $u) => (new TaskController())->index($u)));
+$r->add('GET', '/api/v1/partner/tasks/{id}', $partnerOnly(fn($p, $u) => (new TaskController())->show($u, $p)));
+$r->add('POST', '/api/v1/partner/tasks/{id}/start', $partnerOnly(fn($p, $u) => (new TaskController())->start($u, $p)));
+$r->add('POST', '/api/v1/partner/tasks/{id}/complete', $partnerOnly(fn($p, $u) => (new TaskController())->complete($u, $p)));
+$r->add('POST', '/api/v1/partner/tasks/{id}/cancel', $partnerOnly(fn($p, $u) => (new TaskController())->cancel($u, $p)));
+$r->add('POST', '/api/v1/customer/tasks/{id}/accept', $customerOnly(fn($p, $u) => (new TaskController())->customerDecision($u, $p, 'accept')));
+$r->add('POST', '/api/v1/customer/tasks/{id}/reject', $customerOnly(fn($p, $u) => (new TaskController())->customerDecision($u, $p, 'reject')));
+$r->add('GET', '/api/v1/partner/reviews', $partnerOnly(fn($p, $u) => (new ReviewController())->index($u)));
+$r->add('POST', '/api/v1/partner/reviews/{id}/reply', $partnerOnly(fn($p, $u) => (new ReviewController())->reply($u, $p)));
+$r->add('GET', '/api/v1/notifications', fn($p, $u) => (new NotificationController())->index($u));
+$r->add('PUT', '/api/v1/notifications/{id}/read', fn($p, $u) => (new NotificationController())->read($u, $p));
+$r->add('PUT', '/api/v1/notifications/read-all', fn($p, $u) => (new NotificationController())->readAll($u));
+return $r;

@@ -1,0 +1,8 @@
+{
+  "name": "zasainaja/backend-api",
+  "description": "ZasainAja.id Partner REST API - PHP Native",
+  "type": "project",
+  "require": {"php": ">=8.2", "ext-pdo": "*", "ext-json": "*", "ext-fileinfo": "*"},
+  "autoload": {"psr-4": {"App\\": "src/"}},
+  "scripts": {"check": "find src public routes -name '*.php' -print0 | xargs -0 -n1 php -l"}
+}
