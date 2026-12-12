@@ -60,7 +60,11 @@ final class CustomerController extends ApiController
         unset($item);
         $profile = $this->db->prepare('SELECT u.id partner_id,u.name,p.display_name,p.full_name,p.phone,p.address,p.photo_url FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.id=?');
         $profile->execute([$p['id']]);
-        Response::ok(['partner' => $profile->fetch(), 'items' => $items]);
+
+        $partner = $profile->fetch();
+        $partner->service = $check->fetch();
+        
+        Response::ok(['partner' => $partner, 'items' => $items]);
     }
     public function profile(array $u): never
     {
