@@ -8,7 +8,7 @@ final class ConversationController extends ApiController
 {
   private function participant(int $id, int $uid): array
   {
-    $q = $this->db->prepare('SELECT * FROM conversations WHERE id=? AND (customer_id=? OR partner_id=?)');
+    $q = $this->db->prepare('SELECT conversations.*, customer.display_name customer_name, partner.display_name partner_name, FROM conversations LEFT JOIN profiles customer ON customer.id = conversations.customer_id LEFT JOIN profiles partner ON partner.id = conversations.partner_id WHERE id=? AND (customer_id=? OR partner_id=?)');
     $q->execute([$id, $uid, $uid]);
     $c = $q->fetch();
     if (!$c) Response::error('Percakapan tidak ditemukan.', 404);
@@ -60,7 +60,7 @@ final class ConversationController extends ApiController
     $q->execute($args);
     $items = array_reverse($q->fetchAll());
     $this->db->prepare('UPDATE conversation_messages SET is_read=1,read_at=NOW() WHERE conversation_id=? AND sender_id<>? AND is_read=0')->execute([$p['id'], $u['id']]);
-    Response::ok(['conversation' => $conversation, 'messages' => $items, 'items' => $items]);
+    Response::ok(['conversation' => $conversation, 'messages' => $items]);
   }
   public function send(array $u, array $p): never
   {
