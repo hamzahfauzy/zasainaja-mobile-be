@@ -47,6 +47,7 @@ $r->add('POST', '/api/v1/partner/tasks/offers', $partnerOnly(fn($p, $u) => (new 
 $r->add('GET', '/api/v1/tasks', $customerOnly(fn($p, $u) => (new TaskController())->customerIndex($u)));
 $r->add('GET', '/api/v1/tasks/{id}', $customerOnly(fn($p, $u) => (new TaskController())->customerShow($u, $p)));
 $r->add('PATCH', '/api/v1/tasks/{id}/confirmation', $customerOnly(fn($p, $u) => (new TaskController())->customerConfirm($u, $p)));
+$r->add('PATCH', '/api/v1/tasks/{id}/complete', $customerOnly(fn($p, $u) => (new TaskController())->customerComplete($u, $p)));
 $r->add('PATCH', '/api/v1/tasks/{id}/cancel', $customerOnly(fn($p, $u) => (new TaskController())->customerCancel($u, $p)));
 $r->add('GET', '/api/v1/partner/tasks', $partnerOnly(fn($p, $u) => (new TaskController())->index($u)));
 $r->add('GET', '/api/v1/partner/tasks/{id}', $partnerOnly(fn($p, $u) => (new TaskController())->show($u, $p)));

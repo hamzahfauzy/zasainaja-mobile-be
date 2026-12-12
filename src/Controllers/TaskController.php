@@ -128,6 +128,34 @@ final class TaskController extends ApiController
     public function customerConfirm(array $u, array $p): never
     {
         $b = $this->body();
+        $reason = trim((string)($b['reason'] ?? ''));
+        if ($reason === '') Response::error('Alasan pembatalan wajib diisi.');
+        $this->db->beginTransaction();
+        try {
+            $q = $this->db->prepare('SELECT * FROM tasks WHERE id=? AND customer_id=? FOR UPDATE');
+            $q->execute([$p['id'], $u['id']]);
+            $t = $q->fetch();
+            if (!$t) {
+                $this->db->rollBack();
+                Response::error('Pekerjaan tidak ditemukan.', 404);
+            }
+            if (!in_array($t['status'], ['ACCEPTED', 'IN_PROGRESS', 'WAITING_CUSTOMER_CONFIRMATION'], true)) {
+                $this->db->rollBack();
+                Response::error('Pekerjaan pada status ini tidak dapat dibatalkan.', 409, ['current_status' => $t['status']]);
+            }
+            $this->db->prepare("UPDATE tasks SET status='ACCEPTED',updated_at=NOW() WHERE id=?")->execute([$p['id']]);
+            $this->db->prepare('INSERT INTO task_status_histories(task_id,changed_by,old_status,new_status) VALUES(?,?,?,?)')->execute([$p['id'], $u['id'], $t['status'], 'ACCEPTED']);
+            $this->notify((int)$t['partner_id'], 'Pekerjaan diterima oleh pelanggan', 'Pekerjaan ' . $t['task_code'] . ' diterima.', 'TASK', 'task', (int)$p['id']);
+            $this->db->commit();
+            Response::ok(['status' => 'ACCEPTED'], 'Pekerjaan berhasil diterima.');
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            Response::error('Gagal menerima pekerjaan.', 500);
+        }
+    }
+    public function customerComplete(array $u, array $p): never
+    {
+        $b = $this->body();
         $rating = (int)($b['rating'] ?? 0);
         $review = trim((string)($b['review'] ?? $b['ulasan'] ?? ''));
         if ($rating < 1 || $rating > 5) Response::error('Rating wajib antara 1 sampai 5.');
