@@ -16,7 +16,7 @@ final class PortfolioController extends ApiController
     {
         $b = $this->body();
         $this->required($b, ['title']);
-        $service = $b['partner_service_id'] ?? null;
+        $service = $b['service_id'] ?? null;
         if ($service) {
             $q = $this->db->prepare('SELECT id FROM partner_services WHERE id=? AND partner_id=?');
             $q->execute([$service, $u['id']]);
