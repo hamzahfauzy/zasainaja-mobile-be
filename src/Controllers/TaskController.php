@@ -176,7 +176,7 @@ final class TaskController extends ApiController
                     $one = [];
                     foreach (['name', 'type', 'tmp_name', 'error', 'size'] as $k) $one[$k] = is_array($files[$k] ?? null) ? $files[$k][$i] : ($files[$k] ?? null);
                     if (($one['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
-                    $f = Upload::image($one, 'task-completions');
+                    $f = \App\Core\Upload::image($one, 'task-completions');
                     $this->db->prepare("INSERT INTO task_attachments(task_id,uploader_id,file_url,file_name,mime_type,file_size,attachment_type) VALUES(?,?,?,?,?,?,'COMPLETION')")->execute([$p['id'], $u['id'], $f['url'], $f['name'], $f['mime'], $f['size']]);
                 }
             }
