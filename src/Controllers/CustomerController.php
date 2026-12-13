@@ -72,6 +72,7 @@ final class CustomerController extends ApiController
         $args[] = $service;
         $sql .= $lat !== null && $lng !== null ? ' ORDER BY distance_km ASC,s.created_at DESC' : ' ORDER BY rating DESC,s.created_at DESC';
         $profile = $this->db->prepare($sql);
+        $profile->execute($args);
 
         // $profile = $this->db->prepare('SELECT u.id partner_id,u.name,p.display_name,p.full_name,p.phone,p.address,p.photo_url FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.id=?');
         // $profile->execute([$p['id']]);
