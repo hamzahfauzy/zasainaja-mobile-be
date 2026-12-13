@@ -58,8 +58,23 @@ final class CustomerController extends ApiController
             $item['images'] = $images->fetchAll();
         }
         unset($item);
-        $profile = $this->db->prepare('SELECT u.id partner_id,u.name,p.display_name,p.full_name,p.phone,p.address,p.photo_url FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.id=?');
-        $profile->execute([$p['id']]);
+
+        $lat = isset($_GET['lat']) && is_numeric($_GET['lat']) ? (float)$_GET['lat'] : null;
+        $lng = isset($_GET['lng']) && is_numeric($_GET['lng']) ? (float)$_GET['lng'] : null;
+        $distance = ($lat !== null && $lng !== null) ? ', (6371 * ACOS(LEAST(1,GREATEST(-1,COS(RADIANS(?))*COS(RADIANS(p.lat))*COS(RADIANS(p.lng)-RADIANS(?))+SIN(RADIANS(?))*SIN(RADIANS(p.lat)))))) AS distance_km' : ', NULL AS distance_km, NULL AS distance';
+        $sql = "SELECT u.id,u.id partner_id,u.name,u.name partner_name,UPPER(LEFT(COALESCE(p.display_name,u.name),2)) avatar,p.display_name,p.full_name,p.phone,p.address,p.photo_url,p.lat,p.lng,s.id partner_service_id,s.category_id service_id,s.name service_name,s.description service_description,s.description description,CASE WHEN s.price IS NULL THEN 'Harga dapat dinegosiasikan' WHEN s.price_type='STARTING_FROM' THEN CONCAT('Mulai Rp ',REPLACE(FORMAT(s.price,0),',','.')) ELSE CONCAT('Rp ',REPLACE(FORMAT(s.price,0),',','.')) END price,s.price_type,COALESCE(rv.rating,0) rating,COALESCE(rv.total_reviews,0) total_reviews,COALESCE(rv.total_reviews,0) reviews,1 verified{$distance} FROM partner_services s JOIN users u ON u.id=s.partner_id JOIN profiles p ON p.user_id=u.id JOIN partner_applications a ON a.user_id=u.id AND a.status='APPROVED' LEFT JOIN (SELECT partner_id,ROUND(AVG(rating),2) rating,COUNT(*) total_reviews FROM reviews GROUP BY partner_id) rv ON rv.partner_id=u.id WHERE u.id=? AND s.category_id=? AND s.status='ACTIVE' AND u.is_active=1";
+        $args = [$p['id']];
+        if ($lat !== null && $lng !== null) {
+            $args[] = $lat;
+            $args[] = $lng;
+            $args[] = $lat;
+        }
+        $args[] = $service;
+        $sql .= $lat !== null && $lng !== null ? ' ORDER BY distance_km ASC,s.created_at DESC' : ' ORDER BY rating DESC,s.created_at DESC';
+        $profile = $this->db->prepare($sql);
+
+        // $profile = $this->db->prepare('SELECT u.id partner_id,u.name,p.display_name,p.full_name,p.phone,p.address,p.photo_url FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.id=?');
+        // $profile->execute([$p['id']]);
 
         $partner = $profile->fetch();
         $check = $this->db->prepare("SELECT * FROM partner_services WHERE partner_id=? AND category_id=? AND status='ACTIVE'");
