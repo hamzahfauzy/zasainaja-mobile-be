@@ -35,7 +35,7 @@ final class PartnerController extends ApiController
     public function updateProfile(array $u): never
     {
         $b = $this->body();
-        $allowed = ['display_name', 'full_name', 'phone', 'address', 'service_description', 'lat', 'lng'];
+        $allowed = ['display_name', 'full_name', 'phone', 'address', 'service_description', 'lat', 'lng', 'bio'];
         $sets = [];
         $vals = [];
         foreach ($allowed as $f) if (array_key_exists($f, $b)) {
