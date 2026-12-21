@@ -4,7 +4,7 @@ namespace App\Core;
 
 class Logger
 {
-    private static string $logPath = __DIR__ . '/../storage/logs';
+    private static string $logPath = __DIR__ . '/../../storage/logs';
     private static string $filePrefix = 'app';
 
     private const LEVELS = [
