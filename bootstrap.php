@@ -20,6 +20,7 @@ require __DIR__ . '/src/Core/Auth.php';
 require __DIR__ . '/src/Core/Upload.php';
 require __DIR__ . '/src/Controllers/ApiController.php';
 require __DIR__ . '/src/Controllers/AuthController.php';
+require __DIR__ . '/src/Controllers/DeviceTokenController.php';
 require __DIR__ . '/src/Controllers/PartnerController.php';
 require __DIR__ . '/src/Controllers/CustomerController.php';
 require __DIR__ . '/src/Controllers/ServiceController.php';
