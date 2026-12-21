@@ -122,6 +122,7 @@ final class ConversationController extends ApiController
 
       $q = $this->db->prepare('INSERT INTO conversation_messages(conversation_id,sender_id,message,message_type) VALUES(?,?,?,?)');
       $message = json_encode([
+        'task_id' => $id,
         'title'=>trim($b['title']),
         'description'=>trim($b['description']),
         'scheduled_at'=>trim($b['scheduled_at']),
