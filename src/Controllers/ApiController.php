@@ -49,8 +49,8 @@ abstract class ApiController
                 $this->db
             );
 
-            $messageData = in_array($type, ['CHAT','TASK']) ? json_decode($message) : $message;
-            $message = $type == 'CHAT' ? $messageData->text : ($type == 'TASK' ? '[Pekerjaan] '.$messageData->title : $message);
+            $messageData = $type == 'CHAT' ? json_decode($message) : $message;
+            $message = $type == 'CHAT' ? $messageData->text : $message;
     
             $firebase->sendToUser(
                 $user,
