@@ -41,7 +41,24 @@ final class ConversationController extends ApiController
   }
   public function index(array $u): never
   {
-    $q = $this->db->prepare('SELECT c.*,CASE WHEN c.partner_id=? THEN cu.name ELSE pa.name END other_name,CASE WHEN c.partner_id=? THEN cu.name ELSE pa.name END partner_name, (SELECT message FROM conversation_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) last_message FROM conversations c JOIN users cu ON cu.id=c.customer_id JOIN users pa ON pa.id=c.partner_id WHERE c.customer_id=? OR c.partner_id=? ORDER BY COALESCE(c.last_message_at,c.created_at) DESC');
+    $q = $this->db->prepare('SELECT
+    c.*,
+    CASE WHEN c.partner_id = ? THEN cu.name ELSE pa.name END AS other_name,
+    CASE WHEN c.partner_id = ? THEN cu.name ELSE pa.name END AS partner_name,
+    m.message AS last_message,
+    m.type AS last_message_type
+FROM conversations c
+JOIN users cu ON cu.id = c.customer_id
+JOIN users pa ON pa.id = c.partner_id
+LEFT JOIN conversation_messages m ON m.id = (
+    SELECT m2.id
+    FROM conversation_messages m2
+    WHERE m2.conversation_id = c.id
+    ORDER BY m2.id DESC
+    LIMIT 1
+)
+WHERE c.customer_id = ? OR c.partner_id = ?
+ORDER BY COALESCE(c.last_message_at, c.created_at) DESC');
     $q->execute([$u['id'], $u['id'], $u['id'], $u['id']]);
     Response::ok($q->fetchAll());
   }
