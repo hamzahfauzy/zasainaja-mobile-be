@@ -42,6 +42,7 @@ abstract class ApiController
     {
         $q = $this->db->prepare('INSERT INTO notifications(user_id,title,message,type,reference_type,reference_id) VALUES(?,?,?,?,?,?)');
         $q->execute([$user, $title, $message, $type, $ref, $refId]);
+        Logger::info('Trying send notif to '. $user . ' ' . $message);
         try {
             //code...
             $firebase = new FirebaseMessaging(
@@ -59,6 +60,8 @@ abstract class ApiController
                 ],
                 null
             );
+
+            Logger::info('Notif sent');
         } catch (\Throwable $th) {
             //throw $th;
             Logger::error($th->getMessage());
