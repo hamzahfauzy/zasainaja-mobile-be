@@ -46,7 +46,7 @@ final class ConversationController extends ApiController
     CASE WHEN c.partner_id = ? THEN cu.name ELSE pa.name END AS other_name,
     CASE WHEN c.partner_id = ? THEN cu.name ELSE pa.name END AS partner_name,
     m.message AS last_message,
-    m.type AS last_message_type
+    m.message_type AS last_message_type
 FROM conversations c
 JOIN users cu ON cu.id = c.customer_id
 JOIN users pa ON pa.id = c.partner_id
