@@ -40,6 +40,9 @@ abstract class ApiController
     }
     protected function notify(int $user, string $title, string $message, string $type, ?string $ref = null, ?int $refId = null): void
     {
+        $messageData = $type == 'CHAT' ? json_decode($message) : $message;
+        $message = $type == 'CHAT' ? $messageData->text : $message;
+
         $q = $this->db->prepare('INSERT INTO notifications(user_id,title,message,type,reference_type,reference_id) VALUES(?,?,?,?,?,?)');
         $q->execute([$user, $title, $message, $type, $ref, $refId]);
         Logger::info('Trying send notif to '. $user . ' ' . $message);
@@ -49,9 +52,6 @@ abstract class ApiController
                 $this->db
             );
 
-            $messageData = $type == 'CHAT' ? json_decode($message) : $message;
-            $message = $type == 'CHAT' ? $messageData->text : $message;
-    
             $firebase->sendToUser(
                 $user,
                 $title,
