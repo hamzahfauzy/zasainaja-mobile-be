@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Core\{Database, Response, Request};
+use App\Core\{Database, FirebaseMessaging, Response, Request};
 use PDO;
 
 abstract class ApiController
@@ -42,5 +42,26 @@ abstract class ApiController
     {
         $q = $this->db->prepare('INSERT INTO notifications(user_id,title,message,type,reference_type,reference_id) VALUES(?,?,?,?,?,?)');
         $q->execute([$user, $title, $message, $type, $ref, $refId]);
+        try {
+            //code...
+            $firebase = new FirebaseMessaging(
+                $this->db
+            );
+    
+            $firebase->sendToUser(
+                $user,
+                $title,
+                $message,
+                [
+                    'type' => $type,
+                    'reference_type' => $ref,
+                    'reference_id' => $refId
+                ],
+                null
+            );
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+        
     }
 }
