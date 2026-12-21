@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Core\{Database, FirebaseMessaging, Response, Request};
+use App\Core\{Database, FirebaseMessaging, Logger, Response, Request};
 use PDO;
 
 abstract class ApiController
@@ -61,6 +61,7 @@ abstract class ApiController
             );
         } catch (\Throwable $th) {
             //throw $th;
+            Logger::error($th->getMessage());
         }
         
     }
