@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\{Router, Response, Auth};
-use App\Controllers\{AuthController, PartnerController, CustomerController, ServiceController, PortfolioController, ConversationController, TaskController, ReviewController, NotificationController};
+use App\Controllers\{AuthController, PartnerController, CustomerController, ServiceController, PortfolioController, ConversationController, DeviceTokenController, TaskController, ReviewController, NotificationController};
 
 $r = new Router();
 $partnerOnly = fn($fn) => function ($p, $u) use ($fn) {
@@ -13,6 +13,7 @@ $customerOnly = fn($fn) => function ($p, $u) use ($fn) {
     $fn($p, $u);
 };
 $r->add('GET', '/health', fn() => Response::ok(['version' => trim(file_get_contents(dirname(__DIR__) . '/VERSION')), 'time' => date(DATE_ATOM)], 'API healthy'), false);
+$r->add('POST', '/api/v1/register-fcm-token', fn($p, $u) => (new DeviceTokenController())->register($u), false);
 $r->add('POST', '/api/v1/register', fn() => (new AuthController())->register(), false);
 $r->add('POST', '/api/v1/login', fn() => (new AuthController())->login(), false);
 $r->add('GET', '/api/v1/me', fn($p, $u) => (new AuthController())->me($u));

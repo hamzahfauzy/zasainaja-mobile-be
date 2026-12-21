@@ -1,6 +1,8 @@
 <?php
 namespace App\Controllers;
+
 use App\Core\{Database, Response, Request};
+
 final class AuthController extends ApiController
 {
     public function register(): never
