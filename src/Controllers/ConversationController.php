@@ -100,10 +100,12 @@ final class ConversationController extends ApiController
     if ((int)$b['customer_id'] === (int)$u['id']) Response::error('Mitra tidak dapat membuat penawaran untuk dirinya sendiri.');
     if (!is_numeric($b['agreed_price']) || (float)$b['agreed_price'] < 0) Response::error('Harga tidak valid.');
     $service = $b['partner_service_id'] ?? null;
+    $serviceData = [];
     if ($service) {
       $q = $this->db->prepare("SELECT id FROM partner_services WHERE id=? AND partner_id=? AND status='ACTIVE'");
       $q->execute([$service, $u['id']]);
       if (!$q->fetchColumn()) Response::error('Layanan tidak ditemukan.');
+      $serviceData = $q->fetch();
     }
     $conv = $b['conversation_id'] ?? null;
     if ($conv) {
@@ -117,6 +119,18 @@ final class ConversationController extends ApiController
       $q->execute([$code, $conv, $service, $b['customer_id'], $u['id'], trim($b['title']), trim($b['description']), $b['scheduled_at'] ?? null, $b['expected_completion_at'] ?? null, $b['agreed_price'], 'PENDING_CUSTOMER']);
       $id = (int)$this->db->lastInsertId();
       $this->db->prepare('INSERT INTO task_status_histories(task_id,changed_by,old_status,new_status,notes) VALUES(?,? ,NULL,?,?)')->execute([$id, $u['id'], 'PENDING_CUSTOMER', 'Penawaran dibuat oleh mitra.']);
+
+      $q = $this->db->prepare('INSERT INTO conversation_messages(conversation_id,sender_id,message,message_type) VALUES(?,?,?,?)');
+      $message = json_encode([
+        'title'=>trim($b['title']),
+        'description'=>trim($b['description']),
+        'scheduled_at'=>trim($b['scheduled_at']),
+        'expected_completion_at'=>trim($b['expected_completion_at']),
+        'agreed_price'=>trim($b['agreed_price']),
+        'service' => json_encode($serviceData)
+      ]);
+      $q->execute([$b['conversaion_id'], $u['id'], $message ?: null, 'text']);      
+
       $this->notify((int)$b['customer_id'], 'Penawaran pekerjaan baru', 'Mitra mengirim penawaran: ' . trim($b['title']), 'TASK', 'task', $id);
       $this->db->commit();
       Response::ok(['id' => $id, 'task_code' => $code, 'status' => 'PENDING_CUSTOMER'], 'Penawaran berhasil dikirim ke pelanggan.', 201);
