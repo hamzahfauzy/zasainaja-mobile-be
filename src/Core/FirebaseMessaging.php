@@ -19,7 +19,7 @@ class FirebaseMessaging
     {
         $this->db = $db;
 
-        $serviceAccountPath = $serviceAccountPath ?: dirname(__DIR__) . '/config/service-account.json';
+        $serviceAccountPath = $serviceAccountPath ?: __DIR__ . '/../../config/service-account.json';
 
         if (!file_exists($serviceAccountPath)) {
             throw new RuntimeException('Firebase Service Account tidak ditemukan.');
