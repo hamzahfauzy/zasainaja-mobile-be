@@ -80,6 +80,8 @@ final class ConversationController extends ApiController
     try {
       $type = $file ? 'IMAGE' : 'TEXT';
       $q = $this->db->prepare('INSERT INTO conversation_messages(conversation_id,sender_id,message,message_type) VALUES(?,?,?,?)');
+      $message = $type == 'TEXT' ? ['text' => $message] : ['file' => $file['url']];
+      $message = json_encode($message);
       $q->execute([$p['id'], $u['id'], $message ?: null, $type]);
       $mid = (int)$this->db->lastInsertId();
       if ($file) $this->db->prepare('INSERT INTO message_attachments(message_id,file_url,file_name,mime_type,file_size) VALUES(?,?,?,?,?)')->execute([$mid, $file['url'], $file['name'], $file['mime'], $file['size']]);
@@ -131,9 +133,9 @@ final class ConversationController extends ApiController
         'scheduled_at'=>$b['scheduled_at'],
         'expected_completion_at'=>$b['expected_completion_at'],
         'agreed_price'=>$b['agreed_price'],
-        'service' => json_encode($serviceData)
+        'service' => $serviceData
       ]);
-      $q->execute([$conv, $u['id'], $message ?: null, 'text']);      
+      $q->execute([$conv, $u['id'], $message ?: null, 'TASK']);      
 
       $this->notify((int)$b['customer_id'], 'Penawaran pekerjaan baru', 'Mitra mengirim penawaran: ' . trim($b['title']), 'TASK', 'task', $id);
       $this->db->commit();
