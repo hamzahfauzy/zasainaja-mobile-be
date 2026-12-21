@@ -48,6 +48,9 @@ abstract class ApiController
             $firebase = new FirebaseMessaging(
                 $this->db
             );
+
+            $messageData = in_array($type, ['CHAT','TASK']) ? json_decode($message) : $message;
+            $message = $type == 'CHAT' ? $messageData->text : ($type == 'TASK' ? '[Pekerjaan] '.$messageData->title : $message);
     
             $firebase->sendToUser(
                 $user,

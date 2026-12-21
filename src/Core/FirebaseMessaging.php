@@ -147,21 +147,24 @@ class FirebaseMessaging
                 . rawurlencode($this->serviceAccount['project_id'])
                 . '/messages:send';
 
-            $payload = [
-                'message' => [
-                    'token' => $token,
+            $payloadData = array_merge($data, [
+                'title' => $title,
+                'body' => $message
+            ]);
 
-                    'notification' => [
-                        'title' => $title,
-                        'body' => $message
-                    ],
-
-                    'data' => $stringData,
-
-                    'android' => [
-                        'priority' => 'high'
-                    ]
+            $message = [
+                'token' => $token,
+                'data' => array_map(
+                    fn($value) => (string) $value,
+                    $payloadData
+                ),
+                'android' => [
+                    'priority' => 'HIGH'
                 ]
+            ];
+
+            $payload = [
+                'message' => $message
             ];
 
             $response = $this->httpPost(
