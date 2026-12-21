@@ -104,8 +104,11 @@ final class ConversationController extends ApiController
     if ($service) {
       $q = $this->db->prepare("SELECT id FROM partner_services WHERE id=? AND partner_id=? AND status='ACTIVE'");
       $q->execute([$service, $u['id']]);
-      if (!$q->fetchColumn()) Response::error('Layanan tidak ditemukan.');
-      $serviceData = $q->fetch();
+      $serviceData = $q->fetch(\PDO::FETCH_ASSOC);
+
+      if (!$serviceData) {
+          Response::error('Layanan tidak ditemukan.');
+      }
     }
     $conv = $b['conversation_id'] ?? null;
     if ($conv) {
@@ -125,12 +128,12 @@ final class ConversationController extends ApiController
         'task_id' => $id,
         'title'=>trim($b['title']),
         'description'=>trim($b['description']),
-        'scheduled_at'=>trim($b['scheduled_at']),
-        'expected_completion_at'=>trim($b['expected_completion_at']),
-        'agreed_price'=>trim($b['agreed_price']),
+        'scheduled_at'=>$b['scheduled_at'],
+        'expected_completion_at'=>$b['expected_completion_at'],
+        'agreed_price'=>$b['agreed_price'],
         'service' => json_encode($serviceData)
       ]);
-      $q->execute([$b['conversaion_id'], $u['id'], $message ?: null, 'text']);      
+      $q->execute([$conv, $u['id'], $message ?: null, 'text']);      
 
       $this->notify((int)$b['customer_id'], 'Penawaran pekerjaan baru', 'Mitra mengirim penawaran: ' . trim($b['title']), 'TASK', 'task', $id);
       $this->db->commit();
