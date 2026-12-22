@@ -10,7 +10,8 @@ final class NotificationController extends ApiController
     {
         $q = $this->db->prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 50');
         $q->execute([$u['id']]);
-        $this->readAll($u);
+        
+        $this->db->prepare('UPDATE notifications SET is_read=1,read_at=NOW() WHERE user_id=? AND is_read=0')->execute([$u['id']]);
         Response::ok($q->fetchAll());
     }
     public function read(array $u, array $p): never
