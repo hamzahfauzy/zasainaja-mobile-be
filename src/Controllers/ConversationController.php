@@ -109,7 +109,7 @@ ORDER BY COALESCE(c.last_message_at, c.created_at) DESC');
       Response::ok(['id' => $mid], 'Pesan terkirim.', 201);
     } catch (\Throwable $e) {
       $this->db->rollBack();
-      Response::error('Gagal mengirim pesan.', 500);
+      Response::error('Gagal mengirim pesan.'. $e->getMessage(), 500);
     }
   }
   public function createOffer(array $u): never
