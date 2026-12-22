@@ -97,19 +97,19 @@ ORDER BY COALESCE(c.last_message_at, c.created_at) DESC');
     try {
       $type = $file ? 'IMAGE' : 'TEXT';
       $q = $this->db->prepare('INSERT INTO conversation_messages(conversation_id,sender_id,message,message_type) VALUES(?,?,?,?)');
-      $message = $type == 'TEXT' ? ['text' => $message] : ['file' => $file['url']];
+      $message = ['text' => $message];
       $message = json_encode($message);
       $q->execute([$p['id'], $u['id'], $message ?: null, $type]);
       $mid = (int)$this->db->lastInsertId();
       if ($file) $this->db->prepare('INSERT INTO message_attachments(message_id,file_url,file_name,mime_type,file_size) VALUES(?,?,?,?,?)')->execute([$mid, $file['url'], $file['name'], $file['mime'], $file['size']]);
       $this->db->prepare('UPDATE conversations SET last_message_at=NOW() WHERE id=?')->execute([$p['id']]);
       $to = (int)($c['customer_id'] == $u['id'] ? $c['partner_id'] : $c['customer_id']);
-      $this->notify($to, 'Pesan baru', $type == 'TEXT' ? $message : 'Mengirim gambar.', 'CHAT', 'conversation', $p['id']);
+      $this->notify($to, 'Pesan baru', $message ?: 'Mengirim gambar.', 'CHAT', 'conversation', $p['id']);
       $this->db->commit();
       Response::ok(['id' => $mid], 'Pesan terkirim.', 201);
     } catch (\Throwable $e) {
       $this->db->rollBack();
-      Response::error('Gagal mengirim pesan.'. $e->getMessage(), 500);
+      Response::error('Gagal mengirim pesan.', 500);
     }
   }
   public function createOffer(array $u): never
