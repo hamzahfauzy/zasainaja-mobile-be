@@ -104,7 +104,7 @@ ORDER BY COALESCE(c.last_message_at, c.created_at) DESC');
       if ($file) $this->db->prepare('INSERT INTO message_attachments(message_id,file_url,file_name,mime_type,file_size) VALUES(?,?,?,?,?)')->execute([$mid, $file['url'], $file['name'], $file['mime'], $file['size']]);
       $this->db->prepare('UPDATE conversations SET last_message_at=NOW() WHERE id=?')->execute([$p['id']]);
       $to = (int)($c['customer_id'] == $u['id'] ? $c['partner_id'] : $c['customer_id']);
-      $this->notify($to, 'Pesan baru', $message ?: 'Mengirim gambar.', 'CHAT', 'conversation', $p['id']);
+      $this->notify($to, 'Pesan baru', $type == 'TEXT' ? $message : 'Mengirim gambar.', 'CHAT', 'conversation', $p['id']);
       $this->db->commit();
       Response::ok(['id' => $mid], 'Pesan terkirim.', 201);
     } catch (\Throwable $e) {
