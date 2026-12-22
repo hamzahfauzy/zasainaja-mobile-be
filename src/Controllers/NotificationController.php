@@ -8,8 +8,9 @@ final class NotificationController extends ApiController
 {
     public function index(array $u): never
     {
-        $q = $this->db->prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100');
+        $q = $this->db->prepare('SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 50');
         $q->execute([$u['id']]);
+        $this->readAll($u);
         Response::ok($q->fetchAll());
     }
     public function read(array $u, array $p): never
