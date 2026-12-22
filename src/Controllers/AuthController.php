@@ -101,8 +101,12 @@ final class AuthController extends ApiController
         $b = $this->body();
         $phone = trim((string) ($b["phone"] ?? ""));
         $password = (string) ($b["password"] ?? "");
+        $app = (string) ($b["app"] ?? "");
         if ($phone === "" || $password === "") {
             Response::error("Nomor telepon dan password wajib diisi.");
+        }
+        if ($app === "" || !in_array($app, ['partner', 'customer'])) {
+            Response::error("Nomor telepon dan password tidak valid.");
         }
         $q = $this->db->prepare(
             "SELECT u.id,u.name,u.email,u.password,u.is_active,p.display_name,p.full_name,p.phone,p.photo_url,p.address FROM users u JOIN profiles p ON p.user_id=u.id WHERE p.phone=? LIMIT 1",
@@ -119,8 +123,18 @@ final class AuthController extends ApiController
             "SELECT ro.slug FROM user_roles ur JOIN roles ro ON ro.id=ur.role_id WHERE ur.user_id=?",
         );
         $r->execute([$u["id"]]);
+
+        // validate app role
         $roles = array_column($r->fetchAll(), "slug");
-        if (in_array("partner", $roles, true)) {
+        if(!in_array($app, $roles, true))
+        {
+            Response::error(
+                "Akun tidak memiliki role yang dapat digunakan.",
+                403,
+            );
+        }
+        
+        if ($app == 'partner' && in_array("partner", $roles, true)) {
             $a = $this->db->prepare(
                 "SELECT status,admin_notes FROM partner_applications WHERE user_id=?",
             );
@@ -134,6 +148,7 @@ final class AuthController extends ApiController
                 );
             }
         }
+        
         if (
             !in_array("partner", $roles, true) &&
             !in_array("customer", $roles, true)
