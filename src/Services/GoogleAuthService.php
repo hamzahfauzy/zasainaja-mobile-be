@@ -126,6 +126,7 @@ final class GoogleAuthService
                     [
                         'device_name' => $deviceName ?? 'ZasainAja App',
                     ],
+                    "ZasainAja App"
                 );
 
                 $config = require dirname(__DIR__, 2) . '/config/app.php';
@@ -273,6 +274,7 @@ final class GoogleAuthService
                 [
                     'device_name' => $deviceName ?? 'ZasainAja App',
                 ],
+                "ZasainAja App"
             );
 
             $this->db->commit();
