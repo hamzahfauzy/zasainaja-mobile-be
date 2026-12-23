@@ -245,7 +245,7 @@ final class AuthController extends ApiController
             }
 
             // Inisialisasi service menggunakan koneksi controller.
-            $service = new GoogleAuthService($this);
+            $service = new GoogleAuthService($this->db, $this);
 
             $result = $service->authenticate(
                 idToken: $credential,

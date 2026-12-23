@@ -15,12 +15,11 @@ final class GoogleAuthService
 
     // Sesuaikan jika role default aplikasi berbeda.
     private const DEFAULT_ROLE = 'customer';
-    private $db = null;
 
     public function __construct(
+        private $db,
         private $controller
     ) {
-        $this->db = $this->controller->db;
     }
 
     
