@@ -173,7 +173,7 @@ final class AuthController extends ApiController
             "Login berhasil.",
         );
     }
-    private function issueToken(
+    public function issueToken(
         int $uid,
         array $b,
         string $defaultDevice,
