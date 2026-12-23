@@ -123,9 +123,9 @@ final class GoogleAuthService
                 // Buat token mengikuti mekanisme login.
                 $token = $this->controller->issueToken(
                     (int) $user['id'],
-                    $deviceName ?? 'ZasainAja App',
-                    $ipAddress,
-                    $userAgent
+                    [
+                        'device_name' => $deviceName ?? 'ZasainAja App',
+                    ],
                 );
 
                 $config = require dirname(__DIR__, 2) . '/config/app.php';
@@ -270,9 +270,9 @@ final class GoogleAuthService
             // Buat token mengikuti mekanisme register.
             $token = $this->controller->issueToken(
                 $userId,
-                $deviceName ?? 'Customer App',
-                $ipAddress,
-                $userAgent
+                [
+                    'device_name' => $deviceName ?? 'ZasainAja App',
+                ],
             );
 
             $this->db->commit();
