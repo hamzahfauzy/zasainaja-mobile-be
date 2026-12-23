@@ -16,6 +16,7 @@ $r->add('GET', '/health', fn() => Response::ok(['version' => trim(file_get_conte
 $r->add('POST', '/api/v1/register-fcm-token', fn($p, $u) => (new DeviceTokenController())->register($u));
 $r->add('POST', '/api/v1/register', fn() => (new AuthController())->register(), false);
 $r->add('POST', '/api/v1/login', fn() => (new AuthController())->login(), false);
+$r->add('POST', '/api/v1/google', fn() => (new AuthController())->google(), false);
 $r->add('GET', '/api/v1/me', fn($p, $u) => (new AuthController())->me($u));
 $r->add('POST', '/api/v1/logout', fn($p, $u) => (new AuthController())->logout($u));
 $r->add('GET', '/api/v1/partner/application', fn($p, $u) => (new AuthController())->application($u));

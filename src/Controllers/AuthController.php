@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\{Database, Response, Request};
+use App\Services\GoogleAuthService;
 
 final class AuthController extends ApiController
 {
@@ -217,5 +218,80 @@ final class AuthController extends ApiController
         );
         $q->execute([$u["id"]]);
         Response::ok(["application" => $q->fetch() ?: null]);
+    }
+
+    public function google(): void
+    {
+        try {
+            // Ambil payload JSON.
+            $input = $this->body();
+
+            if (!is_array($input)) {
+                Response::error(
+                    'Format request tidak valid.',
+                    400
+                );
+            }
+
+            $credential = trim(
+                (string) ($input['credential'] ?? '')
+            );
+
+            if ($credential === '') {
+                Response::error(
+                    'Google credential wajib diisi.',
+                    422,
+                );
+            }
+
+            // Inisialisasi service menggunakan koneksi controller.
+            $service = new GoogleAuthService($this);
+
+            $result = $service->authenticate(
+                idToken: $credential,
+                deviceName: $input['device_name'] ?? null,
+                ipAddress: $_SERVER['REMOTE_ADDR'] ?? null,
+                userAgent: $_SERVER['HTTP_USER_AGENT'] ?? null
+            );
+
+            Response::ok(
+                $result,
+                'Login Google berhasil.',
+            );
+
+        } catch (\Throwable $e) {
+            error_log(
+                '[Google Login] ' . $e->getMessage()
+            );
+
+            $message = $e->getMessage();
+
+            $statusCode = 500;
+
+            if (
+                str_contains($message, 'tidak valid') ||
+                str_contains($message, 'kedaluwarsa') ||
+                str_contains($message, 'tidak ditemukan') ||
+                str_contains($message, 'tidak sesuai') ||
+                str_contains($message, 'belum terverifikasi') ||
+                str_contains($message, 'tidak boleh kosong')
+            ) {
+                $statusCode = 401;
+            } elseif (
+                str_contains($message, 'sudah terdaftar') ||
+                str_contains($message, 'tidak aktif')
+            ) {
+                $statusCode = 403;
+            } elseif (
+                str_contains($message, 'Role default')
+            ) {
+                $statusCode = 500;
+            }
+
+            Response::error(
+                $message,
+                $statusCode
+            );
+        }
     }
 }
